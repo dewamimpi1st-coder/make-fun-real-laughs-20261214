@@ -9,21 +9,56 @@ doing the comforting, and the wrong answer survives untouched.
 import os
 from pathlib import Path
 
-ENTRY = (
-    "My AI assistant apologized so sincerely for being wrong "
-    "that I ended up comforting it and keeping the wrong answer."
+CLAUSES = (
+    "My AI assistant apologized so sincerely",
+    "for being wrong that I ended up comforting it",
+    "and keeping the wrong answer.",
 )
 
 
-def save_copy() -> None:
+def build_entry(clauses: tuple[str, ...]) -> str:
+    """Join the clauses into the single entry line."""
+    line = ""
+    for clause in clauses:
+        piece = clause.strip()
+        if not piece:
+            continue
+        elif line:
+            line = line + " " + piece
+        else:
+            line = piece
+    return line
+
+
+ENTRY = build_entry(CLAUSES)
+
+
+def output_folder() -> Path | None:
+    """Return the requested output folder, if one was provided."""
     folder = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if not folder:
+    if folder:
+        return Path(folder)
+    else:
+        return None
+
+
+def save_copy(line: str) -> None:
+    """Write the line to entry.txt when a valid folder is available."""
+    target = output_folder()
+    if target is not None and target.is_dir():
+        payload = line + "\n"
+        destination = target / "entry.txt"
+        destination.write_text(payload, encoding="utf-8")
+    else:
+        # No usable output folder: printing the line is enough.
         return
-    target = Path(folder)
-    if target.is_dir():
-        (target / "entry.txt").write_text(ENTRY + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    line = build_entry(CLAUSES)
+    print(line)
+    save_copy(line)
 
 
 if __name__ == "__main__":
-    print(ENTRY)
-    save_copy()
+    main()
